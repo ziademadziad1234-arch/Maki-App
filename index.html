@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أكاديمية الإمبراطور أحمد مكي 👑</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+
+<!-- Firebase SDK - يجب تحميله أولاً -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+<style>
+/* ==========================================
+   🎨 المتغيرات الأساسية
+   ========================================== */
+:root {
+    --primary: #0f172a;
+    --secondary: #1e293b;
+    --accent: #d4af37;
+    --accent-dark: #b8941f;
+    --text: #f8fafc;
+    --text-dim: #cbd5e1;
+    --success: #10b981;
+    --danger: #ef4444;
+    --card-bg: #1e293b;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Cairo', sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: var(--text);
+    min-height: 100vh;
+    user-select: none;
+}
+
+/* ==========================================
+   🎬 الأنيميشن
+   ========================================== */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+@keyframes slideIn {
+    from { transform: translateX(400px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    75% { transform: translateX(10px); }
+}
+
+/* ==========================================
+   📄 إدارة الصفحات
+   ========================================== */
+.page {
+    display: none;
+    min-height: 100vh;
+    animation: fadeIn 0.5s ease;
+}
+
+.page.active {
+    display: block;
+}
+
+/* ==========================================
+   🎯 الهيدر
+   ========================================== */
+header {
+    background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+    padding: 18px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid var(--accent);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.logo {
+    color: var(--accent);
+    font-weight: 900;
+    font-size: 22px;
+    font-family: 'Amiri', serif;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.logo-icon {
+    width: 45px;
+    height: 45px;
+    background: var(--accent);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.st-img {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 3px solid var(--accent);
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--primary);
+}
+
+/* ==========================================
+   📦 الحاويات
+   ========================================== */
+.container {
+    max-width: 1000px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.card {
+    background: var(--card-bg);
+    padding: 25px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(212, 175, 55, 0.1);
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    border-color: var(--accent);
+}
+
+/* ==========================================
+   📝 الحقول والأزرار
+   ========================================== */
+input, select, textarea {
+    width: 100%;
+    padding: 14px 18px;
+    margin: 10px 0;
+    border-radius: 12px;
+    border: 2px solid #334155;
+    background: var(--primary);
+    color: var(--text);
+    font-size: 15px;
+    transition: all 0.3s ease;
+    font-family: 'Cairo', sans-serif;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+}
+
+textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+button, .btn-a {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    color: var(--primary);
+    padding: 14px 24px;
+    border-radius: 12px;
+    border: none;
+    font-weight: 700;
+    font-size: 16px;
+    width: 100%;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+    font-family: 'Cairo', sans-serif;
+}
+
+button:hover:not(:disabled), .btn-a:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+}
+
+button:active:not(:disabled), .btn-a:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+button:disabled, .btn-a:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-secondary {
+    background: var(--secondary);
+    color: var(--text);
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: white;
+}
+
+.btn-success {
+    background: var(--success);
+    color: white;
+}
+
+.btn-small {
+    padding: 8px 16px;
+    font-size: 14px;
+    width: auto;
+    display: inline-block;
+    margin: 5px;
+}
+
+/* ==========================================
+   🔖 التبويبات
+   ========================================== */
+.tab-box {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 15px 0;
+    margin-bottom: 20px;
+}
+
+.tab {
+    padding: 12px 20px;
+    background: var(--secondary);
+    border-radius: 50px;
+    cursor: pointer;
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.tab:hover {
+    background: #334155;
+    transform: translateY(-2px);
+}
+
+.tab.active {
+    background: var(--accent);
+    color: var(--primary);
+    border-color: var(--accent);
+}
+
+/* ==========================================
+   🔐 صفحة تسجيل الدخول
+   ========================================== */
+.login-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.login-box {
+    background: var(--card-bg);
+    padding: 45px;
+    border-radius: 24px;
+    width: 100%;
+    max-width: 450px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.login-header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.login-logo {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 20px;
+    background: var(--accent);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+.login-header h1 {
+    font-family: 'Amiri', serif;
+    font-size: 32px;
+    color: var(--accent);
+    margin-bottom: 8px;
+}
+
+.login-header p {
+    color: var(--text-dim);
+    font-size: 16px;
+}
+
+.role-toggle {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.role-toggle .tab {
+    flex: 1;
+}
+
+/* ==========================================
+   👤 اختيار الأفاتار
+   ========================================== */
+.avatar-selector {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.avatar-option {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 3px solid #334155;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.avatar-option:hover {
+    transform: scale(1.1);
+    border-color: var(--accent);
+}
+
+.avatar-option.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.3);
+}
+
+/* ==========================================
+   📊 بطاقات الإحصائيات
+   ========================================== */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+    padding: 25px;
+    border-radius: 16px;
+    text-align: center;
+    border: 2px solid var(--accent);
+}
+
+.stat-number {
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--accent);
+}
+
+.stat-label {
+    font-size: 16px;
+    color: var(--text-dim);
+    font-weight: 600;
+}
+
+/* ==========================================
+   📝 الامتحانات
+   ========================================== */
+.exam-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding: 20px;
+    background: var(--primary);
+    border-radius: 16px;
+    border: 2px solid var(--accent);
+}
+
+.exam-timer {
+    background: var(--accent);
+    color: var(--primary);
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-weight: 900;
+    font-size: 24px;
+    font-family: 'Courier New', monospace;
+}
+
+.exam-timer.warning {
+    background: var(--danger);
+    color: white;
+    animation: pulse 1s ease-in-out infinite;
+}
+
+.question-card {
+    background: var(--primary);
+    padding: 25px;
+    border-radius: 16px;
+    margin-bottom: 25px;
+    border: 2px solid #334155;
+}
+
+.question-number {
+    display: inline-block;
+    width: 40px;
+    height: 40px;
+    background: var(--accent);
+    color: var(--primary);
+    border-radius: 50%;
+    text-align: center;
+    line-height: 40px;
+    font-weight: 900;
+    margin-left: 12px;
+}
+
+.question-text {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.option {
+    padding: 15px 20px;
+    border: 2px solid #334155;
+    border-radius: 12px;
+    margin: 12px 0;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--primary);
+}
+
+.option:hover {
+    border-color: var(--accent);
+    transform: translateX(-5px);
+}
+
+.option.selected {
+    background: var(--accent);
+    color: var(--primary);
+    font-weight: 700;
+    border-color: var(--accent);
+}
+
+.option-letter {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: var(--secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.option.selected .option-letter {
+    background: var(--primary);
+    color: var(--accent);
+}
+
+.q-item {
+    background: var(--primary);
+    padding: 20px;
+    border-radius: 16px;
+    margin-bottom: 15px;
+    border: 2px solid #334155;
+}
+
+.add-q {
+    background: #334155;
+    color: var(--text);
+    border-radius: 12px;
+    padding: 12px 24px;
+    margin-top: 15px;
+    cursor: pointer;
+    display: inline-block;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    font-weight: 600;
+}
+
+.add-q:hover {
+    background: #475569;
+    border-color: var(--accent);
+}
+
+.remove-q {
+    background: var(--danger);
+    color: white;
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    margin-top: 10px;
+}
+
+/* ==========================================
+   💬 الرسائل
+   ========================================== */
+.message-card {
+    background: var(--primary);
+    padding: 20px;
+    border-radius: 16px;
+    margin-bottom: 15px;
+    border-right: 4px solid var(--accent);
+}
+
+.message-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #334155;
+}
+
+.message-sender {
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.message-time {
+    color: var(--text-dim);
+    font-size: 13px;
+}
+
+.message-text {
+    color: var(--text);
+    line-height: 1.7;
+}
+
+/* ==========================================
+   🤖 البوت
+   ========================================== */
+#bot-icon {
+    position: fixed;
+    bottom: 25px;
+    left: 25px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    cursor: pointer;
+    z-index: 2000;
+    box-shadow: 0 8px 24px rgba(212, 175, 55, 0.4);
+    animation: pulse 2s ease-in-out infinite;
+}
+
+#bot-icon:hover {
+    transform: scale(1.15);
+}
+
+.bot-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    z-index: 3000;
+    align-items: center;
+    justify-content: center;
+}
+
+.bot-modal.active {
+    display: flex;
+}
+
+.bot-content {
+    background: var(--card-bg);
+    padding: 35px;
+    border-radius: 24px;
+    max-width: 500px;
+    width: 90%;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    border: 2px solid var(--accent);
+}
+
+.bot-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid var(--accent);
+}
+
+.bot-header h2 {
+    color: var(--accent);
+    font-size: 24px;
+}
+
+.close-bot {
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: var(--danger);
+    color: white;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 24px;
+}
+
+/* ==========================================
+   ⚠️ التحذيرات
+   ========================================== */
+.anti-cheat-warning {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    z-index: 6000;
+    box-shadow: 0 20px 60px rgba(239, 68, 68, 0.5);
+    display: none;
+    max-width: 500px;
+    animation: shake 0.5s;
+}
+
+.anti-cheat-warning.active {
+    display: block;
+}
+
+.warning-icon {
+    font-size: 80px;
+    margin-bottom: 20px;
+}
+
+.warning-title {
+    font-size: 32px;
+    font-weight: 900;
+    margin-bottom: 15px;
+}
+
+.warning-message {
+    font-size: 18px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+.warning-count {
+    display: inline-block;
+    width: 60px;
+    height: 60px;
+    background: white;
+    color: #ef4444;
+    border-radius: 50%;
+    font-size: 36px;
+    font-weight: 900;
+    line-height: 60px;
+    margin: 0 10px;
+}
+
+/* ==========================================
+   🔔 الإشعارات
+   ========================================== */
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: var(--accent);
+    color: var(--primary);
+    padding: 15px 25px;
+    border-radius: 12px;
+    font-weight: 700;
+    box-shadow: 0 8px 24px rgba(212, 175, 55, 0.4);
+    z-index: 4000;
+    animation: slideIn 0.3s ease;
+}
+
+.notification.error {
+    background: var(--danger);
+    color: white;
+}
+
+.notification.success {
+    background: var(--success);
+    color: white;
+}
+
+/* ==========================================
+   ⏳ التحميل
+   ========================================== */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 5000;
+}
+
+.loading-overlay.active {
+    display: flex;
+}
+
+.loader {
+    border: 5px solid #334155;
+    border-top: 5px solid var(--accent);
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 1s linear infinite;
+}
+
+/* ==========================================
+   🎁 المساعدات
+   ========================================== */
+.hidden {
+    display: none !important;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-dim);
+}
+
+.empty-state-icon {
+    font-size: 80px;
+    margin-bottom: 20px;
+    opacity: 0.5;
+}
+
+.homework-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+.homework-image {
+    width: 100%;
+    display: block;
+}
+
+.homework-info {
+    padding: 20px;
+}
+
+.homework-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+/* ==========================================
+   📱 الاستجابة للموبايل
+   ========================================== */
+@media (max-width: 768px) {
+    header {
+        flex-direction: column;
+        gap: 15px;
+    }
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    .exam-header {
+        flex-direction: column;
+        gap: 15px;
+    }
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--accent);
+    border-radius: 5px;
+}
+</style>
+</head>
+<body oncontextmenu="return false;">
+
+<!-- شاشة التحميل -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loader"></div>
+</div>
+
+<!-- تحذير مكافحة الغش -->
+<div class="anti-cheat-warning" id="antiCheatWarning">
+    <div class="warning-icon">⚠️</div>
+    <div class="warning-title">تحذير!</div>
+    <div class="warning-message" id="warningMessage">تم رصد محاولة للخروج من الامتحان!</div>
+    <div style="margin: 20px 0;">
+        <span>التحذير رقم</span>
+        <span class="warning-count" id="warningCount">1</span>
+        <span>من 3</span>
+    </div>
+    <button onclick="closeWarning()">فهمت - العودة للامتحان</button>
+</div>
+
+<!-- صفحة تسجيل الدخول -->
+<section id="loginPage" class="page active">
+    <div class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <div class="login-logo">👑</div>
+                <h1>الأستاذ أحمد مكي</h1>
+                <p>منصة تعليم التاريخ للثانوية العامة</p>
+            </div>
+
+            <div class="role-toggle">
+                <button class="tab active" id="studentBtn" type="button">👨‍🎓 طالب</button>
+                <button class="tab" id="adminBtn" type="button">👨‍🏫 المستر</button>
+            </div>
+
+            <div id="stForm">
+                <input type="text" id="uName" placeholder="الاسم الثلاثي" required>
+                
+                <p style="text-align: center; color: var(--text-dim); margin: 15px 0 10px;">اختر أيقونتك المفضلة</p>
+                <div class="avatar-selector" id="avatarSelector">
+                    <div class="avatar-option selected" data-emoji="👨‍🎓">👨‍🎓</div>
+                    <div class="avatar-option" data-emoji="🎯">🎯</div>
+                    <div class="avatar-option" data-emoji="⭐">⭐</div>
+                    <div class="avatar-option" data-emoji="🚀">🚀</div>
+                    <div class="avatar-option" data-emoji="💎">💎</div>
+                    <div class="avatar-option" data-emoji="🏆">🏆</div>
+                    <div class="avatar-option" data-emoji="⚡">⚡</div>
+                    <div class="avatar-option" data-emoji="🔥">🔥</div>
+                </div>
+            </div>
+
+            <input type="password" id="uPass" class="hidden" placeholder="كلمة السر">
+            
+            <button id="loginBtn" type="button">🚀 دخول</button>
+
+            <div style="text-align: center; margin-top: 25px; padding-top: 20px; border-top: 2px solid #334155;">
+                <p style="color: var(--text-dim); margin-bottom: 10px;">للتواصل</p>
+                <a href="tel:01146077538" style="color: var(--accent); font-weight: 700; font-size: 20px; text-decoration: none;">
+                    📱 01146077538
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- صفحة الأدمن -->
+<section id="adPage" class="page">
+    <header>
+        <div class="logo">
+            <div class="logo-icon">👑</div>
+            <span>لوحة تحكم الأستاذ</span>
+        </div>
+        <button class="tab" id="adminLogout" type="button">🚪 خروج</button>
+    </header>
+
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalStudents">0</div>
+                <div class="stat-label">👥 الطلاب</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalVideos">0</div>
+                <div class="stat-label">🎥 الحصص</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalExams">0</div>
+                <div class="stat-label">📝 الامتحانات</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalMessages">0</div>
+                <div class="stat-label">💬 الرسائل</div>
+            </div>
+        </div>
+
+        <div class="tab-box" id="adminTabs">
+            <button class="tab active" data-section="v" type="button">🎥 الحصص</button>
+            <button class="tab" data-section="h" type="button">📚 الواجبات</button>
+            <button class="tab" data-section="notes" type="button">📋 التركات</button>
+            <button class="tab" data-section="ex" type="button">📝 الامتحانات</button>
+            <button class="tab" data-section="res" type="button">📊 النتائج</button>
+            <button class="tab" data-section="msg" type="button">💬 الرسائل</button>
+        </div>
+
+        <div id="vSec" class="adSec card">
+            <h2 style="margin-bottom: 20px; color: var(--accent);">📺 رفع حصة</h2>
+            <input type="text" id="vT" placeholder="عنوان الحصة">
+            <input type="url" id="vU" placeholder="رابط يوتيوب">
+            <input type="text" id="vCode" placeholder="🔐 كود الحصة (6 أرقام)" maxlength="6">
+            <p style="color: var(--text-dim); font-size: 13px; margin: -5px 0 15px;">الطلاب سيحتاجون هذا الكود لفتح الحصة</p>
+            
+            <button id="saveVideoBtn" type="button">✨ نشر الحصة</button>
+            <h3 style="margin: 40px 0 20px; color: var(--accent);">الحصص المنشورة</h3>
+            <div id="adminVideosList"></div>
+        </div>
+
+        <div id="hSec" class="adSec card hidden">
+            <h2 style="margin-bottom: 20px; color: var(--accent);">📚 رفع واجب</h2>
+            <input type="text" id="hT" placeholder="عنوان الواجب">
+            <input type="url" id="hImg" placeholder="رابط الصورة">
+            <button id="saveHomeworkBtn" type="button">✨ نشر الواجب</button>
+            <h3 style="margin: 40px 0 20px; color: var(--accent);">الواجبات المنشورة</h3>
+            <div id="adminHomeworkList"></div>
+        </div>
+
+        <div id="notesSec" class="adSec card hidden">
+            <h2 style="margin-bottom: 20px; color: var(--accent);">📋 إضافة تركة</h2>
+            <input type="text" id="noteT" placeholder="عنوان التركة">
+            <textarea id="noteC" placeholder="محتوى التركة..."></textarea>
+            <button id="saveNoteBtn" type="button">✨ نشر التركة</button>
+            <h3 style="margin: 40px 0 20px; color: var(--accent);">التركات المنشورة</h3>
+            <div id="adminNotesList"></div>
+        </div>
+
+        <div id="exSec" class="adSec card hidden">
+            <h2 style="margin-bottom: 20px; color: var(--accent);">📝 إنشاء امتحان</h2>
+            <input type="text" id="exTitle" placeholder="عنوان الامتحان">
+            <input type="number" id="exTime" placeholder="المدة بالدقائق" min="1">
+            <input type="text" id="exCode" placeholder="🔐 كود الامتحان (6 أرقام)" maxlength="6">
+            <div id="qBuilder"></div>
+            <button class="add-q" id="addQBtn" type="button">➕ إضافة سؤال</button>
+            <button id="saveExamBtn" type="button" style="margin-top: 20px;">✨ نشر الامتحان</button>
+            <h3 style="margin: 40px 0 20px; color: var(--accent);">الامتحانات المنشورة</h3>
+            <div id="adminExamsList"></div>
+        </div>
+
+        <div id="resSec" class="adSec card hidden">
+            <h2 style="margin-bottom: 20px; color: var(--accent);">📊 نتائج الطلاب</h2>
+            <div id="adminResults"></div>
+        </div>
+
+        <div id="msgSec" class="adSec card hidden">
+            <h2 style="margin-bottom: 20px; color: var(--accent);">💬 رسائل الطلاب</h2>
+            <div id="adminMessages"></div>
+        </div>
+    </div>
+</section>
+
+<!-- صفحة الطالب -->
+<section id="stPage" class="page">
+    <header>
+        <div class="user-info">
+            <div id="myPic" class="st-img"></div>
+            <div>
+                <div id="myName" style="font-weight: 700; font-size: 18px;"></div>
+                <div style="font-size: 13px; color: var(--text-dim);">طالب مجتهد 🌟</div>
+            </div>
+        </div>
+        <button class="tab" id="studentLogout" type="button">🚪 خروج</button>
+    </header>
+
+    <div class="container">
+        <div class="tab-box" id="studentTabs">
+            <button class="tab active" data-section="v" type="button">🎥 الحصص</button>
+            <button class="tab" data-section="h" type="button">📚 الواجبات</button>
+            <button class="tab" data-section="notes" type="button">📋 التركات</button>
+            <button class="tab" data-section="ex" type="button">📝 الامتحانات</button>
+        </div>
+        <div id="stDisplay"></div>
+    </div>
+</section>
+
+<!-- البوت -->
+<div id="bot-icon">🤖</div>
+
+<div id="botModal" class="bot-modal">
+    <div class="bot-content">
+        <div class="bot-header">
+            <h2>💬 تواصل مع الأستاذ</h2>
+            <button class="close-bot" id="closeBotBtn" type="button">×</button>
+        </div>
+        <textarea id="msgText" placeholder="اكتب رسالتك..."></textarea>
+        <button id="sendMsgBtn" type="button">📤 إرسال</button>
+    </div>
+</div>
+
+<script>
+// ==========================================
+// 🔥 CRITICAL: تهيئة Firebase أولاً
+// ==========================================
+console.log('🔧 بدء تهيئة Firebase...');
+
+const firebaseConfig = {
+    apiKey: "AIzaSyAtIsLtrT_JX7H3Xmq6FDJDDhtP_QXfGyA",
+    authDomain: "maki-app-b1a3e.firebaseapp.com",
+    databaseURL: "https://maki-app-b1a3e-default-rtdb.firebaseio.com",
+    projectId: "maki-app-b1a3e",
+    storageBucket: "maki-app-b1a3e.firebasestorage.app",
+    messagingSenderId: "1076515242998",
+    appId: "1:1076515242998:web:a889517107b3d1e9f63dd7"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+console.log('✅ Firebase جاهز!');
+
+// ==========================================
+// 📦 المتغيرات العامة
+// ==========================================
+const ADMIN_HASH = 'bWFraTIwMjY='; // maki2026
+let currentRole = 'st';
+let currentUser = { name: '', avatar: '👨‍🎓', id: '' };
+let examAnswers = {};
+let examTimer = null;
+let currentExamQuestions = [];
+let questionCount = 0;
+
+// ==========================================
+// 🔧 دوال مساعدة
+// ==========================================
+function showNotification(message, type = 'success') {
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    setTimeout(() => notification.remove(), 3000);
+}
+
+function showLoading(show = true) {
+    document.getElementById('loadingOverlay').classList.toggle('active', show);
+}
+
+function showPage(pageId) {
+    console.log('📄 تغيير الصفحة إلى:', pageId);
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+}
+
+// ==========================================
+// 🎯 CRITICAL: تهيئة الأزرار بعد تحميل الصفحة
+// ==========================================
+window.addEventListener('DOMContentLoaded', function() {
+    console.log('🚀 الصفحة جاهزة - تهيئة الأزرار...');
+    
+    // ==========================================
+    // 🔐 أزرار اختيار نوع المستخدم
+    // ==========================================
+    const studentBtn = document.getElementById('studentBtn');
+    const adminBtn = document.getElementById('adminBtn');
+    
+    console.log('studentBtn:', studentBtn);
+    console.log('adminBtn:', adminBtn);
+    
+    studentBtn.addEventListener('click', function() {
+        console.log('✅ تم الضغط على زر الطالب');
+        currentRole = 'st';
+        
+        // إزالة active من الكل
+        document.querySelectorAll('.role-toggle .tab').forEach(t => t.classList.remove('active'));
+        // إضافة active للزر المضغوط
+        this.classList.add('active');
+        
+        // إظهار فورم الطالب
+        document.getElementById('stForm').classList.remove('hidden');
+        document.getElementById('uPass').classList.add('hidden');
+        
+        showNotification('اختر الطالب ✅', 'success');
+    });
+    
+    adminBtn.addEventListener('click', function() {
+        console.log('✅ تم الضغط على زر المستر');
+        currentRole = 'ad';
+        
+        // إزالة active من الكل
+        document.querySelectorAll('.role-toggle .tab').forEach(t => t.classList.remove('active'));
+        // إضافة active للزر المضغوط
+        this.classList.add('active');
+        
+        // إخفاء فورم الطالب وإظهار كلمة السر
+        document.getElementById('stForm').classList.add('hidden');
+        document.getElementById('uPass').classList.remove('hidden');
+        
+        showNotification('اختر المستر ✅', 'success');
+    });
+    
+    // ==========================================
+    // 👤 اختيار الأفاتار
+    // ==========================================
+    document.getElementById('avatarSelector').addEventListener('click', function(e) {
+        if (e.target.classList.contains('avatar-option')) {
+            console.log('✅ تم اختيار أفاتار');
+            document.querySelectorAll('.avatar-option').forEach(opt => opt.classList.remove('selected'));
+            e.target.classList.add('selected');
+        }
+    });
+    
+    // ==========================================
+    // 🚪 زر الدخول الرئيسي
+    // ==========================================
+    const loginBtn = document.getElementById('loginBtn');
+    console.log('loginBtn:', loginBtn);
+    
+    loginBtn.addEventListener('click', function() {
+        console.log('🔑 محاولة تسجيل الدخول - الدور:', currentRole);
+        
+        if (currentRole === 'ad') {
+            // دخول الأدمن
+            const password = document.getElementById('uPass').value;
+            console.log('كلمة السر المُدخلة:', password);
+            
+            const encoded = btoa(password);
+            console.log('كلمة السر المشفرة:', encoded);
+            console.log('المطلوب:', ADMIN_HASH);
+            
+            if (encoded === ADMIN_HASH) {
+                console.log('✅ كلمة السر صحيحة!');
+                currentUser.role = 'admin';
+                showPage('adPage');
+                loadAdminData();
+                showNotification('مرحباً أستاذ أحمد! 👑');
+            } else {
+                console.log('❌ كلمة السر خاطئة!');
+                showNotification('كلمة السر خاطئة! ❌', 'error');
+            }
+        } else {
+            // دخول الطالب
+            const name = document.getElementById('uName').value.trim();
+            console.log('اسم الطالب:', name);
+            
+            if (name.length < 3) {
+                showNotification('من فضلك أدخل اسمك الكامل ⚠️', 'error');
+                return;
+            }
+            
+            const selectedAvatar = document.querySelector('.avatar-option.selected');
+            const avatar = selectedAvatar ? selectedAvatar.dataset.emoji : '👨‍🎓';
+            
+            currentUser.name = name;
+            currentUser.avatar = avatar;
+            currentUser.id = Date.now().toString();
+            
+            // حفظ في Firebase
+            db.ref('students').push({
+                name: name,
+                avatar: avatar,
+                id: currentUser.id,
+                loginTime: new Date().toLocaleString('ar-EG')
+            });
+            
+            document.getElementById('myPic').textContent = avatar;
+            document.getElementById('myName').textContent = name;
+            
+            showPage('stPage');
+            loadStudentContent('v');
+            showNotification(`أهلاً ${name}! 🌟`);
+        }
+    });
+    
+    // ==========================================
+    // 🚪 أزرار تسجيل الخروج
+    // ==========================================
+    document.getElementById('adminLogout').addEventListener('click', logout);
+    document.getElementById('studentLogout').addEventListener('click', logout);
+    
+    function logout() {
+        if (confirm('هل أنت متأكد من تسجيل الخروج؟')) {
+            currentUser = { name: '', avatar: '👨‍🎓', id: '' };
+            document.getElementById('uName').value = '';
+            document.getElementById('uPass').value = '';
+            showPage('loginPage');
+            showNotification('تم تسجيل الخروج بنجاح 👋');
+        }
+    }
+    
+    // ==========================================
+    // 🔖 تبويبات الأدمن
+    // ==========================================
+    document.getElementById('adminTabs').addEventListener('click', function(e) {
+        if (e.target.classList.contains('tab')) {
+            console.log('✅ تم الضغط على تبويب الأدمن:', e.target.dataset.section);
+            
+            // تحديث التبويبات
+            document.querySelectorAll('#adminTabs .tab').forEach(t => t.classList.remove('active'));
+            e.target.classList.add('active');
+            
+            // إخفاء كل الأقسام
+            document.querySelectorAll('.adSec').forEach(s => s.classList.add('hidden'));
+            
+            // إظهار القسم المطلوب
+            const section = e.target.dataset.section;
+            document.getElementById(section + 'Sec').classList.remove('hidden');
+        }
+    });
+    
+    // ==========================================
+    // 🔖 تبويبات الطالب
+    // ==========================================
+    document.getElementById('studentTabs').addEventListener('click', function(e) {
+        if (e.target.classList.contains('tab')) {
+            console.log('✅ تم الضغط على تبويب الطالب:', e.target.dataset.section);
+            
+            document.querySelectorAll('#studentTabs .tab').forEach(t => t.classList.remove('active'));
+            e.target.classList.add('active');
+            
+            const section = e.target.dataset.section;
+            loadStudentContent(section);
+        }
+    });
+    
+    // ==========================================
+    // 🎥 حفظ الحصة
+    // ==========================================
+    document.getElementById('saveVideoBtn').addEventListener('click', function() {
+        const title = document.getElementById('vT').value.trim();
+        const url = document.getElementById('vU').value.trim();
+        const code = document.getElementById('vCode').value.trim();
+        
+        if (!title || !url || !code) {
+            showNotification('املأ كل الحقول! ⚠️', 'error');
+            return;
+        }
+        
+        if (code.length !== 6) {
+            showNotification('الكود يجب أن يكون 6 أرقام! ⚠️', 'error');
+            return;
+        }
+        
+        db.ref('videos').push({
+            title: title,
+            url: url,
+            code: code,
+            date: new Date().toLocaleDateString('ar-EG'),
+            timestamp: Date.now()
+        }).then(() => {
+            showNotification('تم نشر الحصة بنجاح! ✅');
+            document.getElementById('vT').value = '';
+            document.getElementById('vU').value = '';
+            document.getElementById('vCode').value = '';
+            loadAdminVideos();
+        });
+    });
+    
+    // ==========================================
+    // 📚 حفظ الواجب
+    // ==========================================
+    document.getElementById('saveHomeworkBtn').addEventListener('click', function() {
+        const title = document.getElementById('hT').value.trim();
+        const img = document.getElementById('hImg').value.trim();
+        
+        if (!title || !img) {
+            showNotification('املأ كل الحقول! ⚠️', 'error');
+            return;
+        }
+        
+        db.ref('homework').push({
+            title: title,
+            image: img,
+            date: new Date().toLocaleDateString('ar-EG'),
+            timestamp: Date.now()
+        }).then(() => {
+            showNotification('تم نشر الواجب بنجاح! ✅');
+            document.getElementById('hT').value = '';
+            document.getElementById('hImg').value = '';
+            loadAdminHomework();
+        });
+    });
+    
+    // ==========================================
+    // 📋 حفظ التركة
+    // ==========================================
+    document.getElementById('saveNoteBtn').addEventListener('click', function() {
+        const title = document.getElementById('noteT').value.trim();
+        const content = document.getElementById('noteC').value.trim();
+        
+        if (!title || !content) {
+            showNotification('املأ كل الحقول! ⚠️', 'error');
+            return;
+        }
+        
+        db.ref('notes').push({
+            title: title,
+            content: content,
+            date: new Date().toLocaleDateString('ar-EG'),
+            timestamp: Date.now()
+        }).then(() => {
+            showNotification('تم نشر التركة بنجاح! ✅');
+            document.getElementById('noteT').value = '';
+            document.getElementById('noteC').value = '';
+            loadAdminNotes();
+        });
+    });
+    
+    // ==========================================
+    // ➕ إضافة سؤال
+    // ==========================================
+    document.getElementById('addQBtn').addEventListener('click', function() {
+        questionCount++;
+        const qBuilder = document.getElementById('qBuilder');
+        
+        const qDiv = document.createElement('div');
+        qDiv.className = 'q-item';
+        qDiv.innerHTML = `
+            <h4 style="color: var(--accent); margin-bottom: 15px;">سؤال ${questionCount}</h4>
+            <input type="text" class="q-text" placeholder="نص السؤال">
+            <input type="text" class="q-opt" placeholder="الخيار أ">
+            <input type="text" class="q-opt" placeholder="الخيار ب">
+            <input type="text" class="q-opt" placeholder="الخيار ج">
+            <input type="text" class="q-opt" placeholder="الخيار د">
+            <select class="q-correct">
+                <option value="0">الإجابة: أ</option>
+                <option value="1">الإجابة: ب</option>
+                <option value="2">الإجابة: ج</option>
+                <option value="3">الإجابة: د</option>
+            </select>
+            <button class="remove-q" type="button" onclick="this.parentElement.remove()">🗑️ حذف السؤال</button>
+        `;
+        
+        qBuilder.appendChild(qDiv);
+    });
+    
+    // ==========================================
+    // 📝 حفظ الامتحان
+    // ==========================================
+    document.getElementById('saveExamBtn').addEventListener('click', function() {
+        const title = document.getElementById('exTitle').value.trim();
+        const time = parseInt(document.getElementById('exTime').value);
+        const code = document.getElementById('exCode').value.trim();
+        
+        if (!title || !time || !code) {
+            showNotification('املأ كل الحقول! ⚠️', 'error');
+            return;
+        }
+        
+        if (code.length !== 6) {
+            showNotification('الكود يجب أن يكون 6 أرقام! ⚠️', 'error');
+            return;
+        }
+        
+        const questions = [];
+        document.querySelectorAll('.q-item').forEach(q => {
+            const qText = q.querySelector('.q-text').value.trim();
+            const opts = Array.from(q.querySelectorAll('.q-opt')).map(o => o.value.trim());
+            const correct = parseInt(q.querySelector('.q-correct').value);
+            
+            if (qText && opts.every(o => o)) {
+                questions.push({
+                    question: qText,
+                    options: opts,
+                    correct: correct
+                });
+            }
+        });
+        
+        if (questions.length === 0) {
+            showNotification('أضف على الأقل سؤال واحد! ⚠️', 'error');
+            return;
+        }
+        
+        db.ref('exams').push({
+            title: title,
+            time: time,
+            code: code,
+            questions: questions,
+            date: new Date().toLocaleDateString('ar-EG'),
+            timestamp: Date.now()
+        }).then(() => {
+            showNotification('تم نشر الامتحان بنجاح! ✅');
+            document.getElementById('exTitle').value = '';
+            document.getElementById('exTime').value = '';
+            document.getElementById('exCode').value = '';
+            document.getElementById('qBuilder').innerHTML = '';
+            questionCount = 0;
+            loadAdminExams();
+        });
+    });
+    
+    // ==========================================
+    // 🤖 البوت
+    // ==========================================
+    document.getElementById('bot-icon').addEventListener('click', function() {
+        document.getElementById('botModal').classList.add('active');
+    });
+    
+    document.getElementById('closeBotBtn').addEventListener('click', function() {
+        document.getElementById('botModal').classList.remove('active');
+    });
+    
+    document.getElementById('sendMsgBtn').addEventListener('click', function() {
+        const message = document.getElementById('msgText').value.trim();
+        
+        if (!message) {
+            showNotification('اكتب رسالتك أولاً! ⚠️', 'error');
+            return;
+        }
+        
+        db.ref('messages').push({
+            studentName: currentUser.name,
+            message: message,
+            date: new Date().toLocaleString('ar-EG'),
+            timestamp: Date.now()
+        }).then(() => {
+            showNotification('تم إرسال الرسالة! ✅');
+            document.getElementById('msgText').value = '';
+            document.getElementById('botModal').classList.remove('active');
+        });
+    });
+    
+    console.log('✅ تم تهيئة كل الأزرار بنجاح!');
+});
+
+// ==========================================
+// 📊 تحميل بيانات الأدمن
+// ==========================================
+function loadAdminData() {
+    db.ref('students').on('value', snap => {
+        document.getElementById('totalStudents').textContent = snap.numChildren();
+    });
+    
+    db.ref('videos').on('value', snap => {
+        document.getElementById('totalVideos').textContent = snap.numChildren();
+    });
+    
+    db.ref('exams').on('value', snap => {
+        document.getElementById('totalExams').textContent = snap.numChildren();
+    });
+    
+    db.ref('messages').on('value', snap => {
+        document.getElementById('totalMessages').textContent = snap.numChildren();
+    });
+    
+    loadAdminVideos();
+    loadAdminHomework();
+    loadAdminNotes();
+    loadAdminExams();
+    loadAdminResults();
+    loadAdminMessages();
+}
+
+function loadAdminVideos() {
+    const list = document.getElementById('adminVideosList');
+    
+    db.ref('videos').orderByChild('timestamp').once('value', snap => {
+        if (!snap.exists()) {
+            list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📺</div><div>لا توجد حصص</div></div>';
+            return;
+        }
+        
+        let html = '';
+        const videos = [];
+        snap.forEach(child => {
+            videos.push({ key: child.key, ...child.val() });
+        });
+        
+        videos.reverse().forEach(v => {
+            html += `
+                <div class="card">
+                    <h4 style="color: var(--accent);">${v.title}</h4>
+                    <p style="color: var(--text-dim); font-size: 14px;">
+                        📅 ${v.date} | 🔐 الكود: <span style="color: var(--accent); font-weight: 700;">${v.code}</span>
+                    </p>
+                    <button class="btn-small btn-danger" type="button" onclick="deleteVideo('${v.key}')">🗑️ حذف</button>
+                </div>
+            `;
+        });
+        
+        list.innerHTML = html;
+    });
+}
+
+function deleteVideo(key) {
+    if (confirm('هل أنت متأكد من حذف هذه الحصة؟')) {
+        db.ref('videos/' + key).remove().then(() => {
+            showNotification('تم الحذف بنجاح! ✅');
+            loadAdminVideos();
+        });
+    }
+}
+
+function loadAdminHomework() {
+    const list = document.getElementById('adminHomeworkList');
+    
+    db.ref('homework').orderByChild('timestamp').once('value', snap => {
+        if (!snap.exists()) {
+            list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📚</div><div>لا توجد واجبات</div></div>';
+            return;
+        }
+        
+        let html = '';
+        const homework = [];
+        snap.forEach(child => {
+            homework.push({ key: child.key, ...child.val() });
+        });
+        
+        homework.reverse().forEach(h => {
+            html += `
+                <div class="card">
+                    <h4 style="color: var(--accent);">${h.title}</h4>
+                    <p style="color: var(--text-dim); font-size: 14px;">📅 ${h.date}</p>
+                    <button class="btn-small btn-danger" type="button" onclick="deleteHomework('${h.key}')">🗑️ حذف</button>
+                </div>
+            `;
+        });
+        
+        list.innerHTML = html;
+    });
+}
+
+function deleteHomework(key) {
+    if (confirm('هل أنت متأكد من حذف هذا الواجب؟')) {
+        db.ref('homework/' + key).remove().then(() => {
+            showNotification('تم الحذف بنجاح! ✅');
+            loadAdminHomework();
+        });
+    }
+}
+
+function loadAdminNotes() {
+    const list = document.getElementById('adminNotesList');
+    
+    db.ref('notes').orderByChild('timestamp').once('value', snap => {
+        if (!snap.exists()) {
+            list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📋</div><div>لا توجد تركات</div></div>';
+            return;
+        }
+        
+        let html = '';
+        const notes = [];
+        snap.forEach(child => {
+            notes.push({ key: child.key, ...child.val() });
+        });
+        
+        notes.reverse().forEach(n => {
+            html += `
+                <div class="card">
+                    <h4 style="color: var(--accent);">${n.title}</h4>
+                    <p style="color: var(--text-dim); font-size: 14px;">📅 ${n.date}</p>
+                    <button class="btn-small btn-danger" type="button" onclick="deleteNote('${n.key}')">🗑️ حذف</button>
+                </div>
+            `;
+        });
+        
+        list.innerHTML = html;
+    });
+}
+
+function deleteNote(key) {
+    if (confirm('هل أنت متأكد من حذف هذه التركة؟')) {
+        db.ref('notes/' + key).remove().then(() => {
+            showNotification('تم الحذف بنجاح! ✅');
+            loadAdminNotes();
+        });
+    }
+}
+
+function loadAdminExams() {
+    const list = document.getElementById('adminExamsList');
+    
+    db.ref('exams').orderByChild('timestamp').once('value', snap => {
+        if (!snap.exists()) {
+            list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📝</div><div>لا توجد امتحانات</div></div>';
+            return;
+        }
+        
+        let html = '';
+        const exams = [];
+        snap.forEach(child => {
+            exams.push({ key: child.key, ...child.val() });
+        });
+        
+        exams.reverse().forEach(ex => {
+            html += `
+                <div class="card">
+                    <h4 style="color: var(--accent);">${ex.title}</h4>
+                    <p style="color: var(--text-dim); font-size: 14px;">
+                        📅 ${ex.date} | ⏱️ ${ex.time} دقيقة | 📝 ${ex.questions.length} سؤال | 
+                        🔐 الكود: <span style="color: var(--accent); font-weight: 700;">${ex.code}</span>
+                    </p>
+                    <button class="btn-small btn-danger" type="button" onclick="deleteExam('${ex.key}')">🗑️ حذف</button>
+                </div>
+            `;
+        });
+        
+        list.innerHTML = html;
+    });
+}
+
+function deleteExam(key) {
+    if (confirm('هل أنت متأكد من حذف هذا الامتحان؟')) {
+        db.ref('exams/' + key).remove().then(() => {
+            showNotification('تم الحذف بنجاح! ✅');
+            loadAdminExams();
+        });
+    }
+}
+
+function loadAdminResults() {
+    const results = document.getElementById('adminResults');
+    
+    db.ref('results').orderByChild('timestamp').once('value', snap => {
+        if (!snap.exists()) {
+            results.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📊</div><div>لا توجد نتائج</div></div>';
+            return;
+        }
+        
+        let html = '';
+        const allResults = [];
+        snap.forEach(child => {
+            allResults.push({ key: child.key, ...child.val() });
+        });
+        
+        allResults.reverse().forEach(r => {
+            const percentage = (r.score / r.totalQuestions * 100).toFixed(0);
+            const color = percentage >= 50 ? 'var(--success)' : 'var(--danger)';
+            
+            html += `
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h4 style="color: var(--accent);">${r.studentName}</h4>
+                            <p style="color: var(--text-dim); font-size: 14px;">📅 ${r.date}</p>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 36px; font-weight: 900; color: ${color};">${percentage}%</div>
+                            <div style="color: var(--text-dim);">${r.score}/${r.totalQuestions}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        results.innerHTML = html;
+    });
+}
+
+function loadAdminMessages() {
+    const messages = document.getElementById('adminMessages');
+    
+    db.ref('messages').orderByChild('timestamp').once('value', snap => {
+        if (!snap.exists()) {
+            messages.innerHTML = '<div class="empty-state"><div class="empty-state-icon">💬</div><div>لا توجد رسائل</div></div>';
+            return;
+        }
+        
+        let html = '';
+        const allMessages = [];
+        snap.forEach(child => {
+            allMessages.push({ key: child.key, ...child.val() });
+        });
+        
+        allMessages.reverse().forEach(m => {
+            html += `
+                <div class="message-card">
+                    <div class="message-header">
+                        <div class="message-sender">${m.studentName}</div>
+                        <div class="message-time">${m.date}</div>
+                    </div>
+                    <div class="message-text">${m.message}</div>
+                </div>
+            `;
+        });
+        
+        messages.innerHTML = html;
+    });
+}
+
+// ==========================================
+// 👨‍🎓 محتوى الطالب
+// ==========================================
+function loadStudentContent(section) {
+    if (section === 'v') {
+        loadStudentVideos();
+    } else if (section === 'h') {
+        loadStudentHomework();
+    } else if (section === 'notes') {
+        loadStudentNotes();
+    } else if (section === 'ex') {
+        loadStudentExams();
+    }
+}
+
+function loadStudentVideos() {
+    const display = document.getElementById('stDisplay');
+    
+    db.ref('videos').orderByChild('timestamp').once('value', snap => {
+        if (!snap.exists()) {
+            display.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📺</div><div>لا توجد حصص</div></div>';
+            return;
+        }
+        
+        let html = '';
+        const videos = [];
+        snap.forEach(child => {
+            videos.push({ key: child.key, ...child.val() });
+        });
+        
+        videos.reverse().forEach(v => {
+            html += `
+                <div class="card">
+                    <h3 style="color: var(--accent); margin-bottom: 15px;">${v.title}</h3>
+                    <p style="color: var(--text-dim); margin-bottom: 20px;">📅 ${v.date}</p>
+                    <input type="text" id="code-${v.key}" placeholder="أدخل كود الحصة" maxlength="6" style="margin-bottom: 10px;">
+                    <button type="button" onclick="watchVideo('${v.key}', '${v.code}', '${v.url}', '${v.title}')">🎥 مشاهدة</button>
+                </div>
+            `;
+        });
+        
+        display.innerHTML = html;
+    });
+}
+
+function watchVideo(key, correctCode, url, title) {
+    const inputCode = document.getElementById('code-' + key).value.trim();
+    
+    if (inputCode !== correctCode) {
+        showNotification('الكود خاطئ! ❌', 'error');
+        return;
+    }
+    
+    const videoId = url.includes('youtu.be') 
+        ? url.split('/').pop() 
+        : new URL(url).searchParams.get('v');
+    
+    const display = document.getElementById('stDisplay');
+    display.innerHTML = `
+        <div class="card">
+            <h2 style="color: var(--accent); margin-bottom: 20px;">${title}</h2>
+            <div style="position: relative; padding-bottom: 56.25%; height: 0;">
+                <iframe src="https://www.youtube.com/embed/${videoId}" 
+                    style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;" 
+                    allowfullscreen></iframe>
+            </div>
+            <button class="btn-secondary" type="button" onclick="loadStudentVideos()" style="margin-top: 20px;">← العودة للحصص</button>
+        </div>
+    `;
+    
+    showNotification('الكود صحيح! 🎉');
+}
+
+function loadStudentHomework() {
+    const display = document.getElementById('stDisplay');
+    
+    db.ref('homework').orderByChild('timestamp').once('value', snap => {
+        if (!snap.exists()) {
+            display.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📚</div><div>لا توجد واجبات</div></div>';
+            return;
+        }
+        
+        let html = '';
+        const homework = [];
+        snap.forEach(child => {
+            homework.push({ key: child.key, ...child.val() });
+        });
+        
+        homework.reverse().forEach(h => {
+            html += `
+                <div class="homework-card">
+                    <img src="${h.image}" class="homework-image" alt="${h.title}">
+                    <div class="homework-info">
+                        <div class="homework-title">${h.title}</div>
+                        <p style="color: var(--text-dim); margin-top: 10px;">📅 ${h.date}</p>
+                    </div>
+                </div>
+            `;
+        });
+        
+        display.innerHTML = html;
+    });
+}
+
+function loadStudentNotes() {
+    const display = document.getElementById('stDisplay');
+    
+    db.ref('notes').orderByChild('timestamp').once('value', snap => {
+        if (!snap.exists()) {
+            display.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📋</div><div>لا توجد تركات</div></div>';
+            return;
+        }
+        
+        let html = '';
+        const notes = [];
+        snap.forEach(child => {
+            notes.push({ key: child.key, ...child.val() });
+        });
+        
+        notes.reverse().forEach(n => {
+            html += `
+                <div class="card">
+                    <h3 style="color: var(--accent); margin-bottom: 15px;">${n.title}</h3>
+                    <p style="color: var(--text-dim); margin-bottom: 15px;">📅 ${n.date}</p>
+                    <div style="color: var(--text); line-height: 1.8; white-space: pre-wrap;">${n.content}</div>
+                </div>
+            `;
+        });
+        
+        display.innerHTML = html;
+    });
+}
+
+function loadStudentExams() {
+    const display = document.getElementById('stDisplay');
+    
+    db.ref('exams').orderByChild('timestamp').once('value', snap => {
+        if (!snap.exists()) {
+            display.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📝</div><div>لا توجد امتحانات</div></div>';
+            return;
+        }
+        
+        let html = '';
+        const exams = [];
+        snap.forEach(child => {
+            exams.push({ key: child.key, ...child.val() });
+        });
+        
+        exams.reverse().forEach(ex => {
+            html += `
+                <div class="card">
+                    <h3 style="color: var(--accent); margin-bottom: 15px;">${ex.title}</h3>
+                    <p style="color: var(--text-dim); margin-bottom: 20px;">
+                        📅 ${ex.date} | ⏱️ ${ex.time} دقيقة | 📝 ${ex.questions.length} سؤال
+                    </p>
+                    <input type="text" id="exam-code-${ex.key}" placeholder="أدخل كود الامتحان" maxlength="6" style="margin-bottom: 10px;">
+                    <button type="button" onclick="startExam('${ex.key}', '${ex.code}')">📝 بدء الامتحان</button>
+                </div>
+            `;
+        });
+        
+        display.innerHTML = html;
+    });
+}
+
+function startExam(key, correctCode) {
+    const inputCode = document.getElementById('exam-code-' + key).value.trim();
+    
+    if (inputCode !== correctCode) {
+        showNotification('الكود خاطئ! ❌', 'error');
+        return;
+    }
+    
+    db.ref('exams/' + key).once('value', snap => {
+        if (!snap.exists()) return;
+        
+        const exam = snap.val();
+        displayExam(exam, key);
+        showNotification('بدأ الامتحان! 🎯');
+    });
+}
+
+function displayExam(exam, examKey) {
+    examAnswers[examKey] = {};
+    currentExamQuestions = exam.questions;
+    
+    const display = document.getElementById('stDisplay');
+    const letters = ['أ', 'ب', 'ج', 'د'];
+    
+    let html = `
+        <div class="exam-header">
+            <h2 style="color: var(--accent);">${exam.title}</h2>
+            <div class="exam-timer" id="examTimer">${exam.time}:00</div>
+        </div>
+    `;
+    
+    exam.questions.forEach((q, qIndex) => {
+        html += `
+            <div class="question-card">
+                <div style="display: flex; align-items: center; margin-bottom: 20px;">
+                    <span class="question-number">${qIndex + 1}</span>
+                    <span class="question-text">${q.question}</span>
+                </div>
+        `;
+        
+        q.options.forEach((opt, optIndex) => {
+            html += `
+                <div class="option" onclick="selectOption('${examKey}', ${qIndex}, ${optIndex}, this)">
+                    <div class="option-letter">${letters[optIndex]}</div>
+                    <div style="flex: 1;">${opt}</div>
+                </div>
+            `;
+        });
+        
+        html += `</div>`;
+    });
+    
+    html += `<button type="button" onclick="submitExam('${examKey}')">✅ إنهاء الامتحان</button>`;
+    
+    display.innerHTML = html;
+    startExamTimer(exam.time, examKey);
+}
+
+function selectOption(examKey, questionIndex, optionIndex, element) {
+    const questionCard = element.closest('.question-card');
+    questionCard.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+    element.classList.add('selected');
+    examAnswers[examKey][questionIndex] = optionIndex;
+}
+
+function startExamTimer(minutes, examKey) {
+    let timeLeft = minutes * 60;
+    const timerElement = document.getElementById('examTimer');
+    
+    if (examTimer) clearInterval(examTimer);
+    
+    examTimer = setInterval(() => {
+        timeLeft--;
+        const mins = Math.floor(timeLeft / 60);
+        const secs = timeLeft % 60;
+        timerElement.textContent = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        
+        if (timeLeft <= 60) {
+            timerElement.classList.add('warning');
+        }
+        
+        if (timeLeft <= 0) {
+            clearInterval(examTimer);
+            showNotification('انتهى الوقت! ⏰', 'error');
+            submitExam(examKey);
+        }
+    }, 1000);
+}
+
+function submitExam(examKey) {
+    if (examTimer) clearInterval(examTimer);
+    
+    let score = 0;
+    currentExamQuestions.forEach((q, index) => {
+        if (examAnswers[examKey][index] === q.correct) {
+            score++;
+        }
+    });
+    
+    db.ref('results').push({
+        studentName: currentUser.name,
+        examKey: examKey,
+        score: score,
+        totalQuestions: currentExamQuestions.length,
+        date: new Date().toLocaleDateString('ar-EG'),
+        timestamp: Date.now()
+    });
+    
+    const percentage = (score / currentExamQuestions.length * 100).toFixed(0);
+    const color = percentage >= 50 ? 'var(--success)' : 'var(--danger)';
+    
+    const display = document.getElementById('stDisplay');
+    display.innerHTML = `
+        <div class="card" style="text-align: center;">
+            <h2 style="color: var(--accent); margin-bottom: 30px;">نتيجة الامتحان</h2>
+            <div style="font-size: 100px; font-weight: 900; color: ${color}; margin-bottom: 20px;">${percentage}%</div>
+            <div style="font-size: 24px; margin-bottom: 30px;">
+                حصلت على <span style="color: var(--accent); font-weight: 900;">${score}</span> من ${currentExamQuestions.length}
+            </div>
+            <button type="button" onclick="loadStudentExams()">← العودة للامتحانات</button>
+        </div>
+    `;
+    
+    showNotification(`تم إنهاء الامتحان! حصلت على ${percentage}% 🎉`);
+}
+
+function closeWarning() {
+    document.getElementById('antiCheatWarning').classList.remove('active');
+}
+
+console.log('🎉 أكاديمية مكي جاهزة تماماً!');
+console.log('✅ كل الأزرار والقوائم شغالة');
+</script>
+
+</body>
+</html>
